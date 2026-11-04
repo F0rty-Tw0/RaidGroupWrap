@@ -6,6 +6,8 @@ All releases: **1.0.x (current)**
 
 ## [Unreleased]
 
+- Clicking the "Odds / Evens" text now turns the box on or off, and the panel's labels grey out in combat while the settings are locked.
+
 ## [1.0.5] - 2026-10-23
 
 - Raid pets now sit under their owner's group when groups wrap, instead of leaving a gap where the last group used to be.

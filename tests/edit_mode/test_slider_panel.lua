@@ -184,6 +184,49 @@ local function test_combat_start_disables_the_open_slider_and_combat_end_enables
   Assert.equal(panel.OddsEvensCheck:IsEnabled(), true)
 end
 
+local WHITE = { 1, 1, 1 }
+local GREY = { 0.5, 0.5, 0.5 }
+
+-- Assert.equal compares tables by identity, so lists are compared item by item.
+local function assertList(actual, expected, label)
+  Assert.equal(type(actual), "table", label)
+  for i = 1, #expected do
+    Assert.equal(actual[i], expected[i], label .. " " .. i)
+  end
+end
+
+local function assertLabelColors(W, panel, expected)
+  assertList(W.state(panel.Label).textColor, expected, "slider label")
+  assertList(W.state(panel.OddsEvensLabel).textColor, expected, "odds / evens label")
+end
+
+local function test_odds_evens_label_is_part_of_the_checkbox_click_area()
+  local W, panel = setup()
+  assertList(W.state(panel.OddsEvensCheck).hitRectInsets, { -105, 0, 0, 0 }, "hit rect")
+end
+
+local function test_labels_are_white_when_opened_out_of_combat()
+  local W, panel = setup()
+  openRaidFrameSettings(W)
+  assertLabelColors(W, panel, WHITE)
+end
+
+local function test_labels_are_grey_when_opened_in_combat()
+  local W, panel = setup()
+  W.inCombat = true
+  openRaidFrameSettings(W)
+  assertLabelColors(W, panel, GREY)
+end
+
+local function test_combat_start_greys_the_labels_and_combat_end_whitens_them()
+  local W, panel = setup()
+  openRaidFrameSettings(W)
+  W.fireEvent(panel, "PLAYER_REGEN_DISABLED")
+  assertLabelColors(W, panel, GREY)
+  W.fireEvent(panel, "PLAYER_REGEN_ENABLED")
+  assertLabelColors(W, panel, WHITE)
+end
+
 local function test_panel_listens_for_combat_only_while_shown()
   local W, panel = setup()
   Assert.equal(panel:IsEventRegistered("PLAYER_REGEN_DISABLED"), false, "idle before Edit Mode")
@@ -231,6 +274,10 @@ return function()
   test_slider_is_enabled_when_opened_out_of_combat()
   test_slider_is_disabled_when_opened_in_combat()
   test_combat_start_disables_the_open_slider_and_combat_end_enables_it()
+  test_odds_evens_label_is_part_of_the_checkbox_click_area()
+  test_labels_are_white_when_opened_out_of_combat()
+  test_labels_are_grey_when_opened_in_combat()
+  test_combat_start_greys_the_labels_and_combat_end_whitens_them()
   test_panel_listens_for_combat_only_while_shown()
   test_panel_only_hooks_the_dialog()
 end

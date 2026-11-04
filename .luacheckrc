@@ -42,6 +42,10 @@ read_globals = {
   "GetRaidRosterInfo",
   "InCombatLockdown",
   "wipe",
+
+  -- Colour constants (read only)
+  "HIGHLIGHT_FONT_COLOR",
+  "GRAY_FONT_COLOR",
 }
 
 -- Test files stub WoW globals freely

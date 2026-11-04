@@ -53,7 +53,17 @@ local function createPanel(dialog)
 
   panel.OddsEvensCheck = _G.CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
   panel.OddsEvensCheck:SetPoint("LEFT", panel.OddsEvensLabel, "RIGHT", SLIDER_GAP, 0)
+  -- Clicking the "Odds / Evens" text toggles the box: its click area reaches over the label.
+  panel.OddsEvensCheck:SetHitRectInsets(-(LABEL_WIDTH + SLIDER_GAP), 0, 0, 0)
   return panel
+end
+
+local function setControlsEnabled(panel, enabled)
+  panel.Slider:SetEnabled(enabled)
+  panel.OddsEvensCheck:SetEnabled(enabled)
+  local color = enabled and _G.HIGHLIGHT_FONT_COLOR or _G.GRAY_FONT_COLOR
+  panel.Label:SetTextColor(color:GetRGB())
+  panel.OddsEvensLabel:SetTextColor(color:GetRGB())
 end
 
 -- Groups can't move in combat, so the controls are greyed out there. Combat events
@@ -69,9 +79,7 @@ local function disableInCombat(panel)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
   end)
   panel:SetScript("OnEvent", function(self, event)
-    local enabled = event == "PLAYER_REGEN_ENABLED"
-    self.Slider:SetEnabled(enabled)
-    self.OddsEvensCheck:SetEnabled(enabled)
+    setControlsEnabled(self, event == "PLAYER_REGEN_ENABLED")
   end)
 end
 
@@ -110,9 +118,7 @@ function SliderPanel.Install(db, onChange)
       panel.Label:SetText(stacked and Localization.Text("Groups Per Column") or Localization.Text("Groups Per Row"))
       panel.Slider:Init(db.perLine, MIN_PER_LINE, Constants.MAX_GROUPS, Constants.MAX_GROUPS - MIN_PER_LINE, formatters)
       panel.OddsEvensCheck:SetChecked(db.flipFill)
-      local enabled = not _G.InCombatLockdown()
-      panel.Slider:SetEnabled(enabled)
-      panel.OddsEvensCheck:SetEnabled(enabled)
+      setControlsEnabled(panel, not _G.InCombatLockdown())
     end
   end)
 

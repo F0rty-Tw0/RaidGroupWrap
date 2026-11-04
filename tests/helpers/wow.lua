@@ -122,6 +122,12 @@ local function newWidget(W, frameType, name, parent, template)
   function widget:IsEnabled()
     return stub.enabled ~= false
   end
+  function widget:SetHitRectInsets(left, right, top, bottom)
+    stub.hitRectInsets = { left, right, top, bottom }
+  end
+  function widget:SetTextColor(r, g, b)
+    stub.textColor = { r, g, b }
+  end
   function widget:IsShown()
     return stub.shown
   end
@@ -305,6 +311,17 @@ function Wow.Install()
     },
   })
   W.raidGroupDisplayType = _G.Enum.RaidGroupDisplayType.SeparateGroupsVertical
+
+  -- ColorMixin colour constants: only GetRGB is read.
+  local function color(r, g, b)
+    return {
+      GetRGB = function()
+        return r, g, b
+      end,
+    }
+  end
+  rawset(_G, "HIGHLIGHT_FONT_COLOR", color(1, 1, 1))
+  rawset(_G, "GRAY_FONT_COLOR", color(0.5, 0.5, 0.5))
 
   rawset(_G, "MinimalSliderWithSteppersMixin", {
     Label = { Right = 3 },
