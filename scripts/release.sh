@@ -75,10 +75,14 @@ cdn_die() {
 
 echo "Fetching live TOC interface numbers from Blizzard CDN..."
 TOC_RETAIL=$(fetch_toc wow) || cdn_die wow
-# WoW: Forever is soft-fail: the beta lives under 'wow_classic_beta' and the
-# launch product key is unknown until 2026-11-04. If the fetch fails, warn and
-# keep whatever the TOC currently has.
-TOC_FOREVER=$(fetch_toc wow_classic_beta) || true
+# WoW: Forever is soft-fail. Live product is 'wowf' (inferred 2026-11-04 from its
+# 1.60.x builds; not documented by Blizzard), the beta 'wow_classic_beta' is the
+# fallback. fetch_toc prints nothing when a product has no US row, so an empty
+# result counts as a miss too. Both missing: keep whatever the TOC has.
+TOC_FOREVER=$(fetch_toc wowf) || true
+if [[ -z "$TOC_FOREVER" ]]; then
+  TOC_FOREVER=$(fetch_toc wow_classic_beta) || true
+fi
 
 if [[ -z "$TOC_RETAIL" ]]; then
   echo "Error: could not parse the Retail TOC number from Blizzard response."
