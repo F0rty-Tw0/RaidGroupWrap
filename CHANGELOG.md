@@ -6,6 +6,8 @@ All releases: **1.0.x (current)**
 
 ## [Unreleased]
 
+- Updated for the latest World of Warcraft patch (interface 120105 → 120107).
+
 ## [1.0.6] - 2026-11-04
 
 - Clicking the "Odds / Evens" text now turns the box on or off, and the panel's labels grey out in combat while the settings are locked.
